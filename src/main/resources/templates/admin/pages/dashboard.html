@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout}">
+<head>
+    <title>Dashboard</title>
+    <!-- Sử dụng Tailwind CSS qua CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Filter -->
+        <form method="get" th:action="@{/admin/thong-ke}" class="bg-white rounded-xl shadow p-4 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Loại thời gian</label>
+                    <select class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" id="typeCalendarSelect">
+                        <option value="ngay" th:selected="${typeCalendar == 'ngay'}">Theo ngày</option>
+                        <option value="tuan" th:selected="${typeCalendar == 'tuan'}">Theo tuần</option>
+                        <option value="thang" th:selected="${typeCalendar == 'thang'}">Theo tháng</option>
+                        <option value="nam" th:selected="${typeCalendar == 'nam'}">Theo năm</option>
+                        <option value="custom" th:selected="${typeCalendar == 'custom'}">Tùy chỉnh</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Từ ngày</label>
+                    <input type="date" class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" name="startDate"
+                           th:value="${#temporals.format(startDate, 'yyyy-MM-dd')}" id="startDateInput" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Đến ngày</label>
+                    <input type="date" class="block w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" name="endDate"
+                           th:value="${#temporals.format(endDate, 'yyyy-MM-dd')}" id="endDateInput" />
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 px-4 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Lọc</button>
+                    <a th:href="@{/admin/thong-ke}" class="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Reset</a>
+                    <a id="btnExportCsv" href="#" class="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Export CSV</a>
+                </div>
+            </div>
+            <input type="hidden"  name="typeCalendar" value="custom" id="typeCalendarHidden"/>
+        </form>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="text-sm text-gray-500">Đơn thành công</div>
+                <div class="text-2xl font-bold text-gray-800" th:text="${donThanhCong}">0</div>
+                <div class="text-xs text-gray-400 mt-1">Thống kê [[${labelThoiGian}]]</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="text-sm text-gray-500">Đơn trả</div>
+                <div class="text-2xl font-bold text-gray-800" th:text="${donTra}">0</div>
+                <div class="text-xs text-gray-400 mt-1">[[${labelThoiGian}]]</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="text-sm text-gray-500">Đơn hủy</div>
+                <div class="text-2xl font-bold text-gray-800" th:text="${donHuy}">0</div>
+                <div class="text-xs text-gray-400 mt-1">[[${labelThoiGian}]]</div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="text-sm text-gray-500">Doanh thu</div>
+                <div class="text-2xl font-bold text-gray-800" th:text="${@utils.formatCurrency(doanhThu)}">0 ₫</div>
+                <div class="text-xs text-gray-400 mt-1">[[${labelThoiGian}]]</div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1: Revenue line + Payment donut -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow p-4 lg:col-span-2">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-gray-800">Phân tích lợi nhuận</h3>
+                </div>
+                <canvas id="revenueChart" height="120"></canvas>
+            </div>
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-gray-800">Khách hàng mua qua kênh</h3>
+                </div>
+                <canvas id="paymentMethodChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Charts Row 2: Orders vs Revenue -->
+        <div class="grid grid-cols-1 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-gray-800">Số đơn vs Doanh thu</h3>
+                </div>
+                <canvas id="ordersRevenueChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Top products table (kept) -->
+        <div class="bg-white rounded-xl shadow p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-lg font-semibold text-gray-800">Top sản phẩm</h4>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-700">
+                        <tr>
+                            <th class="p-3 text-left">#</th>
+                            <th class="p-3 text-left">Mã Sản phẩm</th>
+                            <th class="p-3 text-left">Sản phẩm</th>
+                            <th class="p-3 text-left">Đã bán</th>
+                            <th class="p-3 text-left">Số lượng tồn</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topProductsBody" class="divide-y divide-gray-100">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top customers table -->
+        <div class="bg-white rounded-xl shadow p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-lg font-semibold text-gray-800">Top khách hàng theo doanh thu</h4>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-700">
+                        <tr>
+                            <th class="p-3 text-left">#</th>
+                            <th class="p-3 text-left">Khách hàng</th>
+                            <th class="p-3 text-left">Số đơn</th>
+                            <th class="p-3 text-left">Tổng chi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topCustomersBody" class="divide-y divide-gray-100">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const typeCalendarSelect = document.getElementById("typeCalendarSelect");
+        const typeCalendarHidden = document.getElementById("typeCalendarHidden");
+        const startDateInput = document.getElementById("startDateInput");
+        const endDateInput = document.getElementById("endDateInput");
+
+        typeCalendarSelect.addEventListener("change", function () {
+            const today = new Date();
+            let startDate, endDate;
+            switch (this.value) {
+                case "ngay":
+                    startDate = endDate = today; break;
+                case "tuan":
+                    const dayOfWeek = today.getDay();
+                    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+                    startDate = new Date(today); startDate.setDate(today.getDate() + diffToMonday);
+                    endDate = new Date(startDate); endDate.setDate(startDate.getDate() + 6); break;
+                case "thang":
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0); break;
+                case "nam":
+                    startDate = new Date(today.getFullYear(), 0, 1);
+                    endDate = new Date(today.getFullYear(), 11, 31); break;
+                case "custom": return;
+            }
+            startDateInput.value = startDate.toISOString().split('T')[0];
+            endDateInput.value = endDate.toISOString().split('T')[0];
+            typeCalendarHidden.value = this.value;
+        });
+        startDateInput.addEventListener("change", function () { typeCalendarSelect.value = "custom"; typeCalendarHidden.value = "custom"; });
+        endDateInput.addEventListener("change", function () { typeCalendarSelect.value = "custom"; typeCalendarHidden.value = "custom"; });
+
+        const btnExport = document.getElementById("btnExportCsv");
+        if (btnExport) {
+            btnExport.addEventListener('click', function(e){
+                e.preventDefault();
+                const from = startDateInput.value; const to = endDateInput.value;
+                const url = `/admin/thong-ke/api/export/profit-series.csv?startDate=${from}&endDate=${to}`;
+                window.location.href = url;
+            });
+        }
+    </script>
+
+    <script th:src="@{/js/dashboard.js}"></script>
+</section>
+</body>
+</html>

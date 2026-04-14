@@ -1,0 +1,174 @@
+/* === GLOBAL STYLES === */
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+/* === CONTAINER === */
+.container {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* === TITLES === */
+h2, h3 {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+/* === BUTTONS === */
+.btn, .action-btn {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    background: #f9f9f9;
+    color: #333;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-primary {
+    background: #555;
+    color: #fff;
+    border: none;
+}
+.btn-primary:hover {
+    background: #666;
+}
+.btn-outline-primary {
+    background: #fff;
+    border: 1px solid #555;
+    color: #555;
+}
+.btn-outline-primary:hover {
+    background: #f0f0f0;
+}
+
+/* === TABLES === */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+.table thead th {
+    background: #e5e5e5;
+    color: #333;
+    padding: 10px;
+    font-size: 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid #ccc;
+}
+.table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.table-hover tbody tr:hover {
+    background: #f9f9f9;
+}
+
+/* === TIMELINE === */
+.timeline-container {
+    padding: 15px;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    overflow-x: auto;
+}
+.timeline {
+    display: flex;
+    gap: 20px;
+    position: relative;
+}
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ccc;
+}
+.timeline-step {
+    text-align: center;
+    position: relative;
+    flex: 1;
+}
+.timeline-step .icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #555;
+    color: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px auto;
+}
+.timeline-step.active .icon {
+    background: #555;
+    color: #fff;
+}
+
+/* === FORMS === */
+.form-control, select, input[type="text"], textarea {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+
+/* === MODALS === */
+.modal-content {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+}
+.modal-header, .modal-footer {
+    border: none;
+    padding: 10px 0;
+}
+
+/* === INFO SECTION === */
+.info-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.info-item {
+    margin-bottom: 10px;
+}
+.info-item label {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    h2, h3 {
+        font-size: 1.2rem;
+    }
+    .table td, .table th {
+        padding: 8px;
+    }
+    .timeline-step .icon {
+        width: 25px;
+        height: 25px;
+    }
+    .info-section {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout}">
+<head>
+    <title>Chi tiết Hóa đơn</title>
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* === RESET & BASE === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #2d3436;
+            line-height: 1.6;
+        }
+
+        /* === LAYOUT === */
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+        }
+
+        .breadcrumb {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .breadcrumb a {
+            color: #636e72;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #2d3436;
+        }
+
+        /* === CARDS === */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* === TIMELINE === */
+        .timeline-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-wrapper {
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            min-width: fit-content;
+            gap: 3rem;
+            padding: 0 1rem;
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 140px;
+            position: relative;
+        }
+
+        .timeline-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            right: -1.5rem;
+            width: 3rem;
+            height: 2px;
+            background: #dee2e6;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .step-success .step-icon {
+            background: #00b894;
+            border-color: #00b894;
+            color: white;
+        }
+
+        .step-warning .step-icon {
+            background: #fdcb6e;
+            border-color: #fdcb6e;
+            color: #2d3436;
+        }
+
+        .step-cancelled .step-icon {
+            background: #e17055;
+            border-color: #e17055;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            color: #2d3436;
+        }
+
+        .step-date {
+            font-size: 0.75rem;
+            color: #636e72;
+            text-align: center;
+        }
+
+        /* === ACTION BAR === */
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2d3436;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #636e72;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #2d3436;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .btn-danger {
+            background: #e17055;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d63031;
+        }
+
+        .btn.disabled-custom {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* === INFO GRID === */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-section h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: #636e72;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #2d3436;
+            font-weight: 600;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-word;
+        }
+
+        /* === TABLE === */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .table thead th {
+            background: #f8f9fa;
+            color: #2d3436;
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9rem;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.9rem;
+            color: #2d3436;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* === TOTALS === */
+        .totals-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .totals-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .totals-summary {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .total-item:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid #dee2e6;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .total-label {
+            color: #636e72;
+        }
+
+        .total-value {
+            color: #2d3436;
+            font-weight: 500;
+        }
+
+        .total-value.negative {
+            color: #e17055;
+        }
+
+        .total-value.positive {
+            color: #00b894;
+        }
+
+        /* === MODAL === */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 2rem 1.5rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* === FORM CONTROLS === */
+        .form-label {
+            font-weight: 500;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control, .form-select {
+            padding: 0.75rem;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #2d3436;
+            box-shadow: 0 0 0 3px rgba(45, 52, 54, 0.1);
+        }
+
+        /* === TOAST NOTIFICATIONS === */
+        .custom-toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .custom-toast.success {
+            background: #00b894;
+        }
+
+        .custom-toast.error {
+            background: #e17055;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* === BACK BUTTON === */
+        .btn-back {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: #2d3436;
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #636e72;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 1rem;
+            }
+
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .timeline {
+                gap: 2rem;
+            }
+
+            .timeline-step {
+                min-width: 120px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .totals-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .btn-back {
+                position: static;
+                margin-top: 2rem;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<section layout:fragment="content">
+    <!-- Toast Notifications -->
+    <div id="customSuccess" class="custom-toast success" style="display:none;">
+        <i class="fa-solid fa-check-circle me-2"></i> <span id="successMsg"></span>
+    </div>
+    <div id="customError" class="custom-toast error" style="display:none;">
+        <i class="fa-solid fa-x-circle me-2"></i> <span id="errorMsg"></span>
+    </div>
+
+    <div class="page-container">
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">Chi tiết Đơn hàng</h1>
+            <div class="breadcrumb">
+                <a th:href="@{/admin/don-hang}">Danh sách đơn hàng</a>
+                <span class="mx-2">/</span>
+                <span th:text="'Hóa đơn ' + ${maHoaDon}"></span>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline-card">
+            <h3 class="card-title" style="margin-bottom: 1.5rem;">Trạng thái đơn hàng</h3>
+            <div class="timeline-wrapper" id="timelineContainer">
+                <div class="timeline" id="timeline">
+                    <div th:each="ls : ${lichSuList}" class="timeline-step"
+                         th:classappend="${ls.trangThai == 3 ? 'step-warning' : (ls.trangThai == 9 ? 'step-cancelled' : (ls.trangThai == 5 ? 'step-info' : (ls.ngayTao != null ? 'step-success' : '')))}">
+                        <div class="step-icon">
+                            <i th:class="${ls.iconTrangThai}"></i>
+                        </div>
+                        <div class="step-label" th:text="${ls.trangThaiMoTa}"></div>
+                        <div class="step-date">
+                            <span th:text="${ls.ngayTao != null ? @utils_date.format(ls.ngayTao) : '--/--/----'}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#modalCapNhatTrangThai"
+                    th:classappend="${@hoa_don_utils.khongChoPhepCapNhatTrangThai(hoaDon.trangThaiLichSuHoaDon) ? '' : 'disabled-custom'}"
+                    th:disabled="${!@hoa_don_utils.khongChoPhepCapNhatTrangThai(hoaDon.trangThaiLichSuHoaDon)}"
+                    th:title="${!@hoa_don_utils.khongChoPhepCapNhatTrangThai(hoaDon.trangThaiLichSuHoaDon) ? 'Không thể cập nhật trạng thái hiện tại' : ''}">
+                <i class="fa-solid fa-edit"></i>
+                Cập nhật trạng thái
+            </button>
+
+            <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
+                    data-bs-target="#modalLichSuTrangThai">
+                <i class="fa-solid fa-history"></i>
+                Lịch sử trạng thái
+            </button>
+
+            <a th:href="@{'/admin/don-hang/detail/' + ${hoaDon.ma} + '/pdf'}"
+               class="btn btn-danger"
+               th:classappend="${@hoa_don_utils.choPhepInHoaDon(hoaDon.trangThaiLichSuHoaDon, hoaDon.trangThaiHoaDonInteger) ? '' : 'disabled-custom'}"
+               th:attr="title=${!@hoa_don_utils.choPhepInHoaDon(hoaDon.trangThaiLichSuHoaDon, hoaDon.trangThaiHoaDonInteger) ? 'Không thể in ở trạng thái hiện tại' : null}"
+               th:if="${@hoa_don_utils.choPhepInHoaDon(hoaDon.trangThaiLichSuHoaDon, hoaDon.trangThaiHoaDonInteger)}">
+                <i class="fa-solid fa-print"></i>
+                In hóa đơn
+            </a>
+        </div>
+
+        <!-- Order Information Grid -->
+        <div class="info-grid">
+            <div class="info-section">
+                <h4>Thông tin đơn hàng</h4>
+                <div class="info-item">
+                    <span class="info-label">Mã hóa đơn:</span>
+                    <span class="info-value" th:text="${hoaDon.ma}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Trạng thái:</span>
+                    <span class="info-value" th:text="${hoaDon.getTrangThaiLichSuHoaDonMoTa()}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ngày tạo:</span>
+                    <span class="info-value" th:text="${hoaDon.ngayTao}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Nhân viên:</span>
+                    <span class="info-value" th:text="${hoaDon.tenNhanVien}"></span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h4>Thông tin khách hàng</h4>
+                <div class="info-item">
+                    <span class="info-label">Mã KH:</span>
+                    <span class="info-value" th:text="${hoaDon.maKH}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tên người nhận:</span>
+                    <span class="info-value" th:text="${hoaDon.tenNguoiNhan}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Số điện thoại:</span>
+                    <span class="info-value" th:text="${hoaDon.soDienThoai}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value" th:text="${hoaDon.email}"></span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h4>Thông tin giao hàng</h4>
+                <div class="info-item">
+                    <span class="info-label">Địa chỉ:</span>
+                    <span class="info-value" th:text="${hoaDon.diaChi}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phương thức thanh toán:</span>
+                    <span class="info-value" th:text="${hoaDon.phuongThuc}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Thanh toán:</span>
+                    <span class="info-value" th:text="${hoaDon.trangThaiHoaDonString}"></span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h4>Ghi chú</h4>
+                <div class="info-item">
+                    <span class="info-value" style="max-width: 100%;"
+                          th:utext="${!#strings.isEmpty(hoaDon.ghiChu) ? hoaDon.ghiChu.replaceAll('\n','<br/>') : 'Không có ghi chú'}">
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product List -->
+        <div class="table-container">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách sản phẩm</h3>
+            </div>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá bán</th>
+                    <th>Số lượng</th>
+                    <th>Tổng tiền</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="hdct, index : ${hdctList}">
+                    <td th:text="${index.count}"></td>
+                    <td th:text="${hdct.maSp}"></td>
+                    <td th:text="${hdct.tenCTSP}"></td>
+                    <td th:text="${@utils.formatCurrency(hdct.giaSauGiam)}"></td>
+                    <td th:text="${hdct.soLuong}"></td>
+                    <td class="tong-tien" th:text="${@utils.formatCurrency(hdct.tongTien)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="totals-section mt-4">
+            <h3 class="card-title">Thông tin thanh toán</h3>
+            <div class="totals-grid">
+                <div class="totals-summary">
+                    <div class="info-item">
+                        <span class="info-label">Phiếu giảm giá:</span>
+                        <span class="info-value" th:text="${hoaDon.maGiamGia != null ? hoaDon.maGiamGia + ' - ' + hoaDon.giamGia : 'Không'}"></span>
+                    </div>
+                    <div class="total-item">
+                        <span class="total-label">Giá gốc:</span>
+                        <span class="total-value positive" th:text="${@utils.formatCurrency(hoaDon.giaGoc)}"></span>
+                    </div>
+                    <div class="total-item">
+                        <span class="total-label">Giá giảm:</span>
+                        <span class="total-value negative" th:text="'- ' + ${@utils.formatCurrency(hoaDon.giaGiamGia)}"></span>
+                    </div>
+                    <div class="total-item">
+                        <span class="total-label">Phí vận chuyển:</span>
+                        <span class="total-value positive" th:text="${@utils.formatCurrency(hoaDon.phiVanChuyen)}"></span>
+                    </div>
+                    <div class="total-item">
+                        <span class="total-label">Thành tiền:</span>
+                        <span class="total-value" th:text="${@utils.formatCurrency(hoaDon.thanhTien)}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a th:href="@{/admin/don-hang}" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <!-- Modal Update Status -->
+    <div class="modal fade" id="modalCapNhatTrangThai" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form th:action="@{/admin/don-hang/detail/cap-nhat-trang-thai}" method="post">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cập nhật trạng thái đơn hàng</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="maHoaDon" th:value="${hoaDon.ma}"/>
+
+                        <div class="mb-3" th:if="${hoaDon.trangThaiLichSuHoaDon.name() != 'HOAN_THANH'
+                                          and hoaDon.trangThaiLichSuHoaDon.name() != 'DA_HOAN'
+                                          and hoaDon.trangThaiLichSuHoaDon.name() != 'HUY'}">
+                            <label class="form-label">Chọn trạng thái mới:</label>
+                            <select name="trangThaiMoi" class="form-select" onchange="toggleRequired(this)">
+                                <option th:each="tt : ${trangThaiHopLe}"
+                                        th:value="${tt.value}"
+                                        th:text="${hoaDon.trangThaiLichSuHoaDon.name() == 'YEU_CAU_HOAN_HANG' ? (tt.value == 5 ? 'Từ chối - Hoàn thành đơn' : tt.moTa) : tt.moTa}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ghi chú
+                                <span class="liDoGhiChu" style="display:none; color: #e17055;">
+                                    lí do *
+                                </span>
+                            </label>
+                            <textarea class="form-control" name="ghiChu" rows="3"
+                                      placeholder="Nhập ghi chú..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Xác nhận</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal History -->
+    <div class="modal fade" id="modalLichSuTrangThai" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Lịch sử trạng thái hóa đơn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                            <th>Ghi chú</th>
+                            <th>Người thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ls : ${lichSuHoaDonList}">
+                            <td th:text="${@utils_date.format(ls.ngayTao)}"></td>
+                            <td th:text="${ls.trangThaiMoTa}"></td>
+                            <td th:text="${ls.ghiChu != null ? ls.ghiChu : '-'}"></td>
+                            <td th:text="${ls.tenNguoiTao}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Timeline scroll
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('timelineContainer');
+            if (container) {
+                container.addEventListener('wheel', function (e) {
+                    if (e.deltaY !== 0) {
+                        e.preventDefault();
+                        this.scrollLeft += e.deltaY > 0 ? 50 : -50;
+                    }
+                });
+            }
+        });
+
+        // Auto scroll to latest status
+        window.addEventListener("load", function () {
+            const timeline = document.getElementById("timeline");
+            if (timeline) {
+                timeline.scrollLeft = timeline.scrollWidth;
+            }
+        });
+
+        // Toast notifications
+        const successMsg = /*[[${success}]]*/ null;
+        const errorMsg = /*[[${error}]]*/ null;
+
+        function showCustomToast(type, message) {
+            const toastEl = document.getElementById(type === 'success' ? 'customSuccess' : 'customError');
+            const msgEl = document.getElementById(type === 'success' ? 'successMsg' : 'errorMsg');
+            msgEl.textContent = message;
+            toastEl.style.display = 'block';
+
+            setTimeout(() => {
+                toastEl.style.display = 'none';
+            }, 4000);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (successMsg !== null && successMsg !== "null") {
+                showCustomToast('success', successMsg);
+            }
+            if (errorMsg !== null && errorMsg !== "null") {
+                showCustomToast('error', errorMsg);
+            }
+        });
+
+        // Form validation
+        function toggleRequired(selectElement) {
+            const modal = selectElement.closest(".modal-body");
+            const ghiChu = modal.querySelector("textarea[name='ghiChu']");
+            const liDo = modal.querySelector(".liDoGhiChu");
+
+            if (selectElement.value === "10" || selectElement.value === "9") {
+                ghiChu.setAttribute("required", "required");
+                liDo.style.display = "inline";
+            } else {
+                ghiChu.removeAttribute("required");
+                liDo.style.display = "none";
+            }
+        }
+
+        // CSRF Token setup
+        const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute("content");
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute("content");
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

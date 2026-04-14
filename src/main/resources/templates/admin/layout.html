@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<!--Cấu hình layout cho Thymleaf-->
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Star Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO"
+            crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/vendors/iconfonts/mdi/css/materialdesignicons.min.css}">
+    <!--    <link rel="stylesheet" th:href="@{/vendors/css/vendor.bundle.base.css}">-->
+    <!--    <link rel="stylesheet" th:href="@{/vendors/css/vendor.bundle.addons.css}">-->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/font-override.css}">
+    <link rel="shortcut icon" th:href="@{/images/favicon.png}"/>
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- CSS Fix cho Profile Layout - Giải quyết xung đột Bootstrap vs Tailwind -->
+    <link rel="stylesheet" th:href="@{/css/admin/profile-fix.css}">
+
+    <style>
+        /* Icon Animation for Main Menu and Submenu */
+        .sidebar .nav-item .nav-link .menu-icon {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-item .nav-link:hover .menu-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        /* Ẩn nút tăng giảm trên Chrome, Edge, Safari */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Submenu Icon Animation */
+        .sidebar .sub-menu .nav-item .nav-link .menu-icon {
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            margin-right: 8px;
+        }
+
+        .sidebar .sub-menu .nav-item .nav-link:hover .menu-icon {
+            transform: scale(1.3) rotate(15deg);
+        }
+
+        /* Navbar Depth and Shadow Effects */
+        .navbar.default-layout {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand-wrapper {
+            position: relative;
+            background: linear-gradient(135deg, #dead6f 0%, #c19b5b 100%);
+        }
+
+        .navbar-menu-wrapper {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .nav-link.dropdown-toggle {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 0 5px;
+        }
+
+        .nav-link.dropdown-toggle:hover {
+            background: rgba(222, 173, 111, 0.1);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(222, 173, 111, 0.2);
+        }
+
+        .dropdown-menu {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: none;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .dropdown-item {
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+
+        /* Modern Chat Navigation Button */
+        .chat-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #dead6f 0%, #997351 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: none;
+            margin-left: 12px;
+        }
+
+        .chat-nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .chat-nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .chat-nav-btn:hover {
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #997351 0%, #dead6f 100%);
+        }
+
+        .chat-nav-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-icon-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-icon-wrapper i {
+            font-size: 16px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .chat-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            animation: chatPulse 2s infinite;
+        }
+
+        @keyframes chatPulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .chat-text {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 12px;
+            min-width: 20px;
+            text-align: center;
+            animation: badgeBounce 0.6s ease-out;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        @keyframes badgeBounce {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Badge animation when number changes */
+        .chat-badge.updating {
+            animation: badgeUpdate 0.4s ease-in-out;
+        }
+
+        @keyframes badgeUpdate {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* CRITICAL FIX: Profile Layout - Đảm bảo luôn nằm trên 1 dòng */
+        .navbar .nav-link.dropdown-toggle {
+            display: flex !important;
+            align-items: center !important;
+            white-space: nowrap !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+            flex-direction: row !important;
+        }
+        
+        .navbar .nav-link.dropdown-toggle .profile-text {
+            display: inline-block !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 200px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.2 !important;
+            vertical-align: middle !important;
+        }
+        
+        .navbar .nav-link.dropdown-toggle img {
+            flex-shrink: 0 !important;
+            margin: 0 0 0 8px !important;
+            display: inline-block !important;
+            vertical-align: middle !important;
+        }
+        
+        .navbar .nav-link.dropdown-toggle::after {
+            margin: 0 0 0 8px !important;
+            flex-shrink: 0 !important;
+            display: inline-block !important;
+            vertical-align: middle !important;
+        }
+        
+        /* Override Tailwind CSS nếu có xung đột */
+        .navbar .nav-link.dropdown-toggle[class*="tw-"] {
+            display: flex !important;
+            align-items: center !important;
+            white-space: nowrap !important;
+            flex-wrap: nowrap !important;
+        }
+        
+        /* Responsive fixes */
+        @media (max-width: 768px) {
+            .navbar .nav-link.dropdown-toggle .profile-text {
+                max-width: 120px !important;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .navbar .nav-link.dropdown-toggle .profile-text {
+                max-width: 100px !important;
+            }
+        }
+
+        /*CSS Thong bao*/
+        .custom-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 40px 12px 18px; /* hoặc: padding: 12px 18px; */
+            border-radius: 6px;
+            color: white;
+            z-index: 9999;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            min-width: 280px;
+            animation: fadeIn 0.3s ease-in-out;
+            overflow: hidden;
+        }
+
+
+        .custom-toast.success {
+            background-color: #28a745;
+        }
+
+        .custom-toast.error {
+            background-color: #dc3545;
+        }
+
+        .custom-toast .close-btn {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .custom-toast .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.7);
+            animation: progressBar 4s linear forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes progressBar {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+
+        /*CSS Thong bao*/
+
+        /* Force submenu display fix */
+        .sidebar .nav .nav-item .collapse.show {
+            display: block !important;
+        }
+
+        .sidebar .nav .nav-item.active > .nav-link {
+            color: #dead6f !important;
+        }
+
+        /* Sidebar Background Color Override */
+        .sidebar {
+            background: #2d3f51 !important;
+            position: fixed !important;
+            top: 70px !important; /* Chiều cao của navbar */
+            left: 0 !important;
+            height: calc(100vh - 70px) !important; /* Chiều cao viewport trừ navbar */
+            overflow-y: auto !important; /* Cho phép scroll nếu menu dài */
+            z-index: 1000 !important;
+            width: 260px !important; /* Chiều rộng cố định */
+            transition: transform 0.3s ease !important;
+        }
+
+        /* Đảm bảo main panel không bị che bởi sidebar */
+        .main-panel {
+            margin-left: 260px !important; /* Bằng chiều rộng sidebar */
+            transition: margin-left 0.3s ease !important;
+        }
+
+        /* Responsive cho mobile */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%) !important;
+            }
+
+            .sidebar.show {
+                transform: translateX(0) !important;
+            }
+
+            .main-panel {
+                margin-left: 0 !important;
+            }
+        }
+
+        /* Đảm bảo container-scroller và page-body-wrapper hoạt động đúng */
+        .container-scroller {
+            overflow-x: hidden !important;
+        }
+
+        .page-body-wrapper {
+            padding-top: 70px !important; /* Chiều cao navbar */
+        }
+
+        /* Custom scrollbar cho sidebar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #34495e;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #dead6f;
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #c19b5b;
+        }
+
+        .sidebar .nav .nav-item .collapse.show,
+        .sidebar .nav .nav-item .collapsing {
+            background: #34495e !important;
+        }
+
+        .sidebar .nav .nav-item .nav-link {
+            color: #ecf0f1 !important;
+        }
+
+        .sidebar .nav .nav-item .nav-link:hover {
+            color: #ffffff !important;
+            background: #34495e !important;
+        }
+
+        .sidebar .nav .nav-item .nav-link[aria-expanded="true"] {
+            background: #34495e !important;
+        }
+
+        .sidebar .nav .nav-item .nav-link .menu-icon {
+            color: #bdc3c7 !important;
+        }
+
+        .sidebar .nav .nav-item .nav-link:hover .menu-icon {
+            color: #ffffff !important;
+        }
+
+        .sidebar .nav.sub-menu .nav-item .nav-link {
+            color: #bdc3c7 !important;
+        }
+
+        .sidebar .nav.sub-menu .nav-item .nav-link:hover {
+            color: #ffffff !important;
+        }
+
+        .sidebar .nav.sub-menu .nav-item .nav-link.active {
+            color: #dead6f !important;
+        }
+
+        .sidebar .nav:not(.sub-menu) > .nav-item:hover:not(.nav-profile) > .nav-link {
+            background: #34495e !important;
+            color: #ffffff !important;
+        }
+
+        /* Nav Profile Height and Balance Adjustments */
+        .sidebar .nav .nav-item.nav-profile .nav-link {
+            padding: 1.5rem !important;
+            height: auto !important;
+            min-height: 80px !important;
+            background: #34495e !important;
+            border-bottom: 1px solid #4a5f7a !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper {
+            margin-bottom: 0 !important;
+            align-items: center !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .profile-image {
+            width: 48px !important;
+            height: 48px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .profile-image img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border: 2px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .text-wrapper {
+            margin-left: 12px !important;
+            flex: 1 !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .text-wrapper .profile-name {
+            color: #ffffff !important;
+            font-weight: 600 !important;
+            margin-bottom: 4px !important;
+            font-size: 14px !important;
+            line-height: 1.2 !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .text-wrapper .designation {
+            color: #bdc3c7 !important;
+            font-size: 12px !important;
+            line-height: 1.2 !important;
+        }
+
+        .sidebar .nav .nav-item.nav-profile .nav-link .user-wrapper .text-wrapper .status-indicator {
+            display: inline-block !important;
+            width: 8px !important;
+            height: 8px !important;
+            border-radius: 50% !important;
+            background: #27ae60 !important;
+            margin-left: 8px !important;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container-scroller">
+
+    <!-- Success Toast -->
+    <div id="customSuccess" class="custom-toast success" style="display:none;">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span id="successMsg"></span>
+        <button class="close-btn" onclick="closeToast('customSuccess')">&times;</button>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="customError" class="custom-toast error" style="display:none;">
+        <i class="bi bi-x-circle-fill me-2"></i>
+        <span id="errorMsg"></span>
+        <button class="close-btn" onclick="closeToast('customError')">&times;</button>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar default-layout col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+        <div class="text-center navbar-brand-wrapper d-flex align-items-top justify-content-center">
+            <a class="navbar-brand brand-logo" th:href="@{/admin/thong-ke}">
+                <img th:src="@{/images/logo-h.png}" alt="logo" style="width: 14rem; height: auto; padding: 0.2rem 0"/>
+            </a>
+            <a class="navbar-brand brand-logo-mini" th:href="@{/admin/thong-ke}">
+                <img th:src="@{/images/logo-mini.svg}" alt="logo"/>
+            </a>
+        </div>
+        <div class="navbar-menu-wrapper d-flex align-items-center">
+            <button class="navbar-toggler navbar-toggler d-none d-lg-block navbar-dark align-self-center mr-3"
+                    type="button" data-toggle="minimize">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <ul class="navbar-nav navbar-nav-right">
+                <li class="nav-item dropdown d-none d-xl-inline-block">
+
+                    <a class="chat-nav-btn" th:href="@{/admin/chat}" title="Chat với khách hàng" id="chatNavBtn">
+                        <div class="chat-icon-wrapper">
+                            <i class="bi bi-chat-dots"></i>
+                            <div class="chat-pulse"></div>
+                        </div>
+                        <span class="chat-text">Chat</span>
+                        <span id="chatNavBadge" class="chat-badge" style="display: none;">0</span>
+                    </a>
+
+
+                    <a class="nav-link dropdown-toggle" id="UserDropdown" href="#" data-toggle="dropdown" aria-expanded="false">
+                        <span class="profile-text" th:if="${@get_nhan_vien.getCurrentNhanVien() != null}">
+                            Xin chào, <span th:text="${@get_nhan_vien.getCurrentNhanVien().ten}"></span>!
+                        </span>
+                        <span class="profile-text" th:if="${@get_nhan_vien.getCurrentNhanVien() == null}">
+                            Xin chào, Khách!
+                        </span>
+                        <img class="img-xs rounded-circle"
+                             th:if="${@get_nhan_vien.getCurrentNhanVien() != null && @get_nhan_vien.getCurrentNhanVien().anh != null && !@get_nhan_vien.getCurrentNhanVien().anh.isEmpty()}"
+                             th:src="@{'/uploads/' + ${@get_nhan_vien.getCurrentNhanVien().anh}}"
+                             alt="Ảnh đại diện">
+                        <img class="img-xs rounded-circle"
+                             th:if="${@get_nhan_vien.getCurrentNhanVien() == null || @get_nhan_vien.getCurrentNhanVien().anh == null || @get_nhan_vien.getCurrentNhanVien().anh.isEmpty()}"
+                             th:src="@{/images/faces-clipart/pic-1.png}"
+                             alt="Ảnh mặc định">
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="UserDropdown">
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-3 px-4" th:href="@{/admin/chat}" style="color: #333; font-weight: 500; border-radius: 8px; transition: background 0.2s;" id="chatDropdownBtn">
+                            <i class="bi bi-chat-dots" style="font-size: 1.1rem;"></i>
+                            <span>Chat với khách hàng</span>
+                            <span id="chatDropdownBadge" class="badge bg-danger ms-auto" style="display: none;">0</span>
+                        </a>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-3 px-4" th:href="@{/admin/logout}" style="color: #dead6f; font-weight: 500; border-radius: 8px; transition: background 0.2s;">
+                            <i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </div>
+                </li>
+            </ul>
+            <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button"
+                    data-toggle="offcanvas">
+                <span class="icon-menu"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">
+        <!-- partial:partials/_sidebar.html -->
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <ul class="nav">
+                <li class="nav-item nav-profile">
+                    <div class="nav-link">
+                        <div class="user-wrapper">
+                            <div class="profile-image">
+                                <img th:if="${@get_nhan_vien.getCurrentNhanVien() != null && @get_nhan_vien.getCurrentNhanVien().anh != null && !@get_nhan_vien.getCurrentNhanVien().anh.isEmpty()}"
+                                     th:src="@{'/uploads/' + ${@get_nhan_vien.getCurrentNhanVien().anh}}"
+                                     alt="profile image"
+                                     style="width: 48px; height: 48px; object-fit: cover; border-radius: 50%;">
+                                <img th:if="${@get_nhan_vien.getCurrentNhanVien() == null || @get_nhan_vien.getCurrentNhanVien().anh == null || @get_nhan_vien.getCurrentNhanVien().anh.isEmpty()}"
+                                     th:src="@{/images/faces-clipart/pic-1.png}"
+                                     alt="profile image"
+                                     style="width: 48px; height: 48px; object-fit: cover; border-radius: 50%;">
+                            </div>
+                            <div class="text-wrapper">
+                                <p class="profile-name"
+                                   th:text="${@get_nhan_vien.getCurrentNhanVien() != null ? @get_nhan_vien.getCurrentNhanVien().ten : 'Khách'}">
+                                    Tên người dùng</p>
+                                <div>
+                                    <small class="designation text-muted"
+                                           th:text="${@get_nhan_vien.getCurrentNhanVien() != null ? @get_nhan_vien.getCurrentNhanVien().chucVu : 'Khách'}">Chức
+                                        vụ</small>
+                                    <span class="status-indicator online"></span>
+                                </div>
+                            </div>
+                        </div>
+<!--                        <button class="btn btn-success btn-block">New Project-->
+<!--                            <i class="mdi mdi-plus"></i>-->
+<!--                        </button>-->
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/thong-ke}">
+                        <i class="menu-icon fas fa-chart-line"></i>
+                        <span class="menu-title">Tổng quan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/ban-hang}">
+                        <i class="menu-icon fas fa-cash-register"></i>
+                        <span class="menu-title">Bán hàng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/hoa-don}">
+                        <i class="menu-icon fas fa-receipt"></i>
+                        <span class="menu-title">Hoá đơn</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/don-hang}">
+                        <i class="menu-icon fas fa-shopping-cart"></i>
+                        <span class="menu-title">Đơn hàng</span>
+                    </a>
+                </li>
+                <!-- Menu Sản phẩm - Chỉ hiển thị cho ADMIN -->
+                <li class="nav-item" th:if="${@securityUtils.hasRoleAdmin()}">
+                    <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false"
+                       aria-controls="ui-basic">
+                        <i class="menu-icon mdi mdi-content-copy"></i>
+                        <span class="menu-title">Sản phẩm</span>
+                        <i class="menu-arrow fas fa-chevron-down"></i>
+                    </a>
+                    <div class="collapse" id="ui-basic">
+                        <ul class="nav flex-column sub-menu">
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/san-pham/hien_thi}">
+                                    <i class="menu-icon fas fa-tshirt"></i>
+                                    Sản phẩm
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/thuong-hieu}">
+                                    <i class="menu-icon fas fa-award"></i>
+                                    Thương hiệu
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/kieu-dang}">
+                                    <i class="menu-icon fas fa-cut"></i>
+                                    Kiểu dáng
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/xuat-xu}">
+                                    <i class="menu-icon fas fa-globe"></i>
+                                    Xuất xứ
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/chat-lieu}">
+                                    <i class="menu-icon fas fa-leaf"></i>
+                                    Chất liệu
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/danh-muc}">
+                                    <i class="menu-icon fas fa-list"></i>
+                                    Danh mục
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/loai-thu}">
+                                    <i class="menu-icon fas fa-paw"></i>
+                                    Loại thú
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/mau-sac}">
+                                    <i class="menu-icon fas fa-palette"></i>
+                                    Màu sắc
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/admin/size}">
+                                    <i class="menu-icon fas fa-ruler"></i>
+                                    Size
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <!-- Menu Đợt giảm giá - Chỉ hiển thị cho ADMIN -->
+                <li class="nav-item" th:if="${@securityUtils.hasRoleAdmin()}">
+                    <a class="nav-link" th:href="@{/admin/dot-giam-gia}">
+                        <i class="menu-icon fas fa-percentage"></i>
+                        <span class="menu-title">Đợt giảm giá</span>
+                    </a>
+                </li>
+                <!-- Menu Phiếu giảm giá - Chỉ hiển thị cho ADMIN -->
+                <li class="nav-item" th:if="${@securityUtils.hasRoleAdmin()}">
+                    <a class="nav-link" th:href="@{/admin/phieu-giam-gia}">
+                        <i class="menu-icon fas fa-ticket-alt"></i>
+                        <span class="menu-title">Phiếu giảm giá</span>
+                    </a>
+                </li>
+                <!-- Menu Nhân viên - Chỉ hiển thị cho ADMIN -->
+                <li class="nav-item" th:if="${@securityUtils.hasRoleAdmin()}">
+                    <a class="nav-link" th:href="@{/admin/quanlytaikhoan/nhanvien}">
+                        <i class="menu-icon fas fa-users-cog"></i>
+                        <span class="menu-title">Nhân viên</span>
+                    </a>
+                </li>
+                <!-- Menu Khách hàng - Chỉ hiển thị cho ADMIN -->
+                <li class="nav-item" th:if="${@securityUtils.hasRoleAdmin()}">
+                    <a class="nav-link" th:href="@{/admin/quanlytaikhoan/khachhang}">
+                        <i class="menu-icon fas fa-users"></i>
+                        <span class="menu-title">Khách hàng</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/ai-training}">
+                        <i class="menu-icon fas fa-robot"></i>
+                        AI Training Data
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- partial -->
+        <div class="main-panel">
+            <!--            Các màn sẽ được đặt ở đây-->
+            <div class="content-wrapper" layout:fragment="content">
+                <!-- Nội dung từ các trang con sẽ được nhúng vào đây -->
+            </div>
+        </div>
+        <!-- main-panel ends -->
+
+    </div>
+
+    <!-- page-body-wrapper ends -->
+</div>
+<!-- container-scroller -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<!-- plugins:js -->
+<script th:src="@{/vendors/js/vendor.bundle.base.js}"></script>
+<script th:src="@{/vendors/js/vendor.bundle.addons.js}"></script>
+<script th:src="@{/js/off-canvas.js}"></script>
+<script th:src="@{/js/misc.js}"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        funApplicationDisabled();
+
+        funContactDisabled();
+
+        funProductDisabled();
+
+    });
+
+    function funApplicationDisabled() {
+        $('#app-input-service-id').prop('readOnly', true);
+        $('#app-input-name').prop('disabled', true);
+        $('#app-input-icon').prop('disabled', true);
+        $('#app-input-meta-desc').prop('disabled', true);
+        $('#app-input-meta-key').prop('disabled', true);
+        $('#app-input-meta-google-site').prop('disabled', true);
+        $('#app-btn-cancel').prop('disabled', true);
+        $('#app-btn-save').prop('disabled', true);
+        $('#app-btn-edit').prop('disabled', false);
+    }
+
+    function funContactDisabled() {
+        $('#contact-input-service-id').prop('readOnly', true);
+        $('#contact-name').prop('disabled', true);
+        $('#contact-phone').prop('disabled', true);
+        $('#contact-sms').prop('disabled', true);
+        $('#contact-hiMessage').prop('disabled', true);
+        $('#contact-address').prop('disabled', true);
+        $('#contact-email').prop('disabled', true);
+        $('#contact-btn-cancel').prop('disabled', true);
+        $('#contact-btn-save').prop('disabled', true);
+        $('#contact-btn-edit').prop('disabled', false);
+    }
+
+    function funProductDisabled() {
+        $('#product-input-uuid').prop('readOnly', true);
+        $('#product-input-name').prop('disabled', true);
+        $('#product-input-img-src').prop('disabled', true);
+        $('#product-input-img-alt').prop('disabled', true);
+        $('#product-input-href').prop('disabled', true);
+        $('#product-input-price').prop('disabled', true);
+        $('#product-input-brochure').prop('disabled', true);
+        $('#product-btn-cancel').prop('disabled', true);
+        $('#product-btn-save').prop('disabled', true);
+        $('#product-btn-edit').prop('disabled', false);
+    }
+
+</script>
+
+<!--  Thong bao-->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const successMsg = [[${success} == null ? 'null' : '' + ${success} + '']];
+    const errorMsg = [[${error} == null ? 'null' : '' + ${error} + '']];
+
+    function showCustomToast(type, message) {
+        const toastId = type === 'success' ? 'customSuccess' : 'customError';
+        const toastEl = document.getElementById(toastId);
+        const msgEl = document.getElementById(type === 'success' ? 'successMsg' : 'errorMsg');
+        const progressBar = toastEl.querySelector('.progress-bar');
+
+        msgEl.textContent = message;
+        toastEl.style.display = 'block';
+
+        // Khởi động lại animation nếu toast được hiển thị lại
+        progressBar.style.animation = 'none';
+        void progressBar.offsetWidth; // force reflow
+        progressBar.style.animation = null;
+
+        // Auto close sau 4s
+        setTimeout(() => {
+            toastEl.style.display = 'none';
+        }, 4000);
+    }
+
+    function closeToast(toastId) {
+        const toastEl = document.getElementById(toastId);
+        toastEl.style.display = 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (successMsg && successMsg !== "null") showCustomToast('success', successMsg);
+        if (errorMsg && errorMsg !== "null") showCustomToast('error', errorMsg);
+    });
+    /*]]>*/
+</script>
+<!--  Thong bao-->
+
+<!-- Fix submenu display for product pages -->
+<script>
+$(document).ready(function() {
+    // Additional fix for submenu display
+    var currentPath = window.location.pathname;
+    console.log('Layout script - Current path:', currentPath);
+
+    // Force show product submenu if on product-related pages
+    if (currentPath.includes('/admin/san-pham') ||
+        currentPath.includes('/admin/thuong-hieu') ||
+        currentPath.includes('/admin/kieu-dang') ||
+        currentPath.includes('/admin/xuat-xu') ||
+        currentPath.includes('/admin/chat-lieu') ||
+        currentPath.includes('/admin/danh-muc') ||
+        currentPath.includes('/admin/loai-thu') ||
+        currentPath.includes('/admin/mau-sac') ||
+        currentPath.includes('/admin/size')) {
+
+        console.log('Product-related page detected, forcing submenu show');
+
+        setTimeout(function() {
+            $('#ui-basic').addClass('show');
+            $('#ui-basic').closest('.nav-item').addClass('active');
+
+            // Also activate the specific menu item
+            $('a[href="' + currentPath + '"]').addClass('active').closest('.nav-item').addClass('active');
+
+            console.log('Submenu forced to show');
+        }, 100);
+    }
+
+    // Handle sidebar toggle for mobile
+    $('.navbar-toggler').on('click', function() {
+        $('.sidebar').toggleClass('show');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    $(document).on('click', function(e) {
+        if ($(window).width() <= 991.98) {
+            if (!$(e.target).closest('.sidebar, .navbar-toggler').length) {
+                $('.sidebar').removeClass('show');
+            }
+        }
+    });
+
+    // Handle window resize
+    $(window).on('resize', function() {
+        if ($(window).width() > 991.98) {
+            $('.sidebar').removeClass('show');
+        }
+    });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<!-- Chat notification system -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+let chatStompClient = null;
+let unreadCount = 0;
+
+// Khởi tạo WebSocket connection cho chat notifications
+function initChatNotifications() {
+    const socket = new SockJS('/ws');
+    chatStompClient = Stomp.over(socket);
+    chatStompClient.connect({}, function () {
+        console.log('Chat notification WebSocket connected');
+        
+        // Subscribe để nhận thông báo tin nhắn mới
+        chatStompClient.subscribe('/topic/chat.notifications', function(message) {
+            try {
+                const data = JSON.parse(message.body);
+                if (data.type === 'NEW_MESSAGE' && data.senderType === 'CUSTOMER') {
+                    // Chỉ tăng unread count nếu conversation thuộc về nhân viên hiện tại
+                    checkAndIncrementUnreadCount(data.conversationId);
+                } else if (data.type === 'MARK_READ') {
+                    // Reset số đếm khi admin đánh dấu đã đọc
+                    resetUnreadCount();
+                } else if (data.type === 'CONVERSATION_READ') {
+                    // Cập nhật số đếm khi admin đọc một cuộc trò chuyện cụ thể
+                    loadUnreadCount();
+                }
+            } catch (e) {
+                console.error('Error parsing chat notification:', e);
+            }
+        });
+        
+        // Load số tin nhắn chưa đọc ban đầu
+        loadUnreadCount();
+    }, function(error) {
+        console.error('Chat notification WebSocket connection failed:', error);
+        // Retry after 5 seconds
+        setTimeout(initChatNotifications, 5000);
+    });
+}
+
+// Tăng số đếm tin nhắn chưa đọc
+function incrementUnreadCount() {
+    unreadCount++;
+    updateBadgeDisplay();
+}
+
+// Kiểm tra và tăng unread count nếu conversation thuộc về nhân viên hiện tại
+async function checkAndIncrementUnreadCount(conversationId) {
+    try {
+        // Lấy thông tin nhân viên hiện tại từ Thymeleaf
+        const currentEmployeeId = /*[[${@get_nhan_vien.getCurrentNhanVien() != null ? @get_nhan_vien.getCurrentNhanVien().id : null}]]*/ null;
+        if (currentEmployeeId) {
+            // Kiểm tra xem conversation có thuộc về nhân viên này không
+            const response = await fetch('/api/chat/conversations/employee/' + currentEmployeeId);
+            if (response.ok) {
+                const conversations = await response.json();
+                const conversation = conversations.find(c => c.id === conversationId);
+                
+                // Chỉ tăng unread count nếu conversation thuộc về nhân viên này
+                if (conversation && (conversation.assignedEmployeeId === null || conversation.assignedEmployeeId === currentEmployeeId)) {
+                    incrementUnreadCount();
+                }
+            }
+        } else {
+            // Fallback: nếu không lấy được thông tin nhân viên, tăng unread count
+            incrementUnreadCount();
+        }
+    } catch (error) {
+        console.error('Error checking conversation assignment:', error);
+        // Fallback: tăng unread count nếu có lỗi
+        incrementUnreadCount();
+    }
+}
+
+// Reset số đếm khi vào trang chat
+function resetUnreadCount() {
+    unreadCount = 0;
+    updateBadgeDisplay();
+}
+
+// Đánh dấu tất cả tin nhắn đã đọc
+function markAllAsRead() {
+    if (chatStompClient && chatStompClient.connected) {
+        chatStompClient.send('/app/chat.mark-read', {}, JSON.stringify({
+            timestamp: new Date().toISOString()
+        }));
+    }
+}
+
+// Cập nhật hiển thị badge
+function updateBadgeDisplay() {
+    const navBadge = document.getElementById('chatNavBadge');
+    const dropdownBadge = document.getElementById('chatDropdownBadge');
+    
+    if (unreadCount > 0) {
+        if (navBadge) {
+            navBadge.style.display = 'inline';
+            navBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            
+            // Thêm animation khi badge xuất hiện
+            navBadge.classList.add('updating');
+            setTimeout(() => {
+                navBadge.classList.remove('updating');
+            }, 400);
+        }
+        if (dropdownBadge) {
+            dropdownBadge.style.display = 'inline';
+            dropdownBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            
+            // Thêm animation khi badge xuất hiện
+            dropdownBadge.classList.add('updating');
+            setTimeout(() => {
+                dropdownBadge.classList.remove('updating');
+            }, 400);
+        }
+    } else {
+        if (navBadge) navBadge.style.display = 'none';
+        if (dropdownBadge) dropdownBadge.style.display = 'none';
+    }
+}
+
+// Load số tin nhắn chưa đọc từ server
+async function loadUnreadCount() {
+    try {
+        // Lấy thông tin nhân viên hiện tại từ Thymeleaf
+        const currentEmployeeId = /*[[${@get_nhan_vien.getCurrentNhanVien() != null ? @get_nhan_vien.getCurrentNhanVien().id : null}]]*/ null;
+        if (currentEmployeeId) {
+            // Sử dụng endpoint mới để chỉ đếm tin nhắn cho nhân viên này
+            const response = await fetch('/api/chat/unread-count/employee/' + currentEmployeeId);
+            if (response.ok) {
+                const data = await response.json();
+                unreadCount = data.count || 0;
+                updateBadgeDisplay();
+            }
+        } else {
+            // Fallback: nếu không lấy được thông tin nhân viên, sử dụng endpoint cũ
+            const response = await fetch('/api/chat/unread-count');
+            if (response.ok) {
+                const data = await response.json();
+                unreadCount = data.count || 0;
+                updateBadgeDisplay();
+            }
+        }
+    } catch (error) {
+        console.error('Error loading unread count:', error);
+    }
+}
+
+// Khởi tạo khi trang load
+document.addEventListener('DOMContentLoaded', function() {
+    // Chỉ khởi tạo chat notifications nếu không phải trang chat
+    if (!window.location.pathname.includes('/admin/chat')) {
+        initChatNotifications();
+    }
+    
+    // Reset số đếm khi click vào menu chat
+    const chatNavBtn = document.getElementById('chatNavBtn');
+    const chatDropdownBtn = document.getElementById('chatDropdownBtn');
+    
+    if (chatNavBtn) {
+        chatNavBtn.addEventListener('click', function() {
+            // Reset count khi vào trang chat
+            resetUnreadCount();
+        });
+    }
+    
+    if (chatDropdownBtn) {
+        chatDropdownBtn.addEventListener('click', function() {
+            // Reset count khi vào trang chat
+            resetUnreadCount();
+        });
+    }
+});
+
+// Reset count khi rời khỏi trang chat
+window.addEventListener('beforeunload', function() {
+    if (window.location.pathname.includes('/admin/chat')) {
+        resetUnreadCount();
+    }
+});
+    /*]]>*/
+</script>
+</body>
+</html>
