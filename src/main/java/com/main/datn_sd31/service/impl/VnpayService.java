@@ -31,7 +31,7 @@ public class VnpayService {
             String vnp_OrderType = "bill";
             String vnp_TxnRef = maHoaDon;
             String vnp_IpAddr = req.getRemoteAddr();
-            String vnp_TmnCode = "W0QGUAGG";
+            String vnp_TmnCode = "1BOUBDI4";
 
             Map<String, String> vnp_Params = new HashMap<>();
             vnp_Params.put("vnp_Version", vnp_Version);
@@ -68,7 +68,7 @@ public class VnpayService {
                 }
             }
 
-            String secureHash = hmacSHA512("6QFTFA6YY4C76REKGAMPSYRCAW87AINL", hashData.toString());
+            String secureHash = hmacSHA512("O5IFC17Z6F8LW0CVRKFNK02YFFPR20CH", hashData.toString());
             query.append("&vnp_SecureHash=").append(secureHash);
             return "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html" + "?" + query.toString();
         } catch (Exception e) {
